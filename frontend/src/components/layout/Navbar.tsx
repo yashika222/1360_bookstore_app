@@ -18,6 +18,7 @@ import {
   MoonOutlined,
   SunOutlined,
   DesktopOutlined,
+  CustomerServiceOutlined,
 } from '@ant-design/icons';
 import { useThemeMode } from '@/lib/theme';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -95,6 +96,11 @@ export default function Navbar() {
           label: <Link href="/orders">My Orders</Link>,
         },
         {
+          key: 'tickets',
+          icon: <CustomerServiceOutlined />,
+          label: <Link href="/tickets">Support Tickets</Link>,
+        },
+        {
           key: 'wishlist',
           icon: <HeartOutlined />,
           label: <Link href="/wishlist">My Wishlist</Link>,
@@ -105,6 +111,11 @@ export default function Navbar() {
                 key: 'admin',
                 icon: <DashboardOutlined />,
                 label: <Link href="/admin">Admin Dashboard</Link>,
+              },
+              {
+                key: 'support-tickets',
+                icon: <CustomerServiceOutlined />,
+                label: <Link href="/support/tickets">Support Tickets</Link>,
               },
             ]
           : []),

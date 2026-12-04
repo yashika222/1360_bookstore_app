@@ -21,7 +21,10 @@ function LoginForm() {
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const nextPath = searchParams.get('next') || undefined;
+  const nextPath =
+    searchParams.get('next') ||
+    searchParams.get('redirectTo') ||
+    undefined;
 
   useEffect(() => {
     const googleError = searchParams.get('error');

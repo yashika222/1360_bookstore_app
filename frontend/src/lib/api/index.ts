@@ -7,6 +7,7 @@ export { booksService } from './booksService';
 export { cartService } from './cartService';
 export { wishlistService } from './wishlistService';
 export { ordersService } from './ordersService';
+export { ticketsService } from './ticketsService';
 export { accountService } from './accountService';
 export { addressesService } from './addressesService';
 export { libraryService } from './libraryService';

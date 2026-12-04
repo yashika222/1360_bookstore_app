@@ -166,3 +166,35 @@ export interface AuthState {
   loading: boolean;
   sessionExpiresAt: string | null;
 }
+
+export type TicketStatus = 'open' | 'closed';
+export type TicketIssue =
+  | 'Order Issue'
+  | 'Payment Issue'
+  | 'Delivery Issue'
+  | 'Book Information'
+  | 'Account Issue'
+  | 'Other';
+
+export interface ITicketReply {
+  _id?: string;
+  senderId: string;
+  senderRole: 'customer' | 'admin';
+  message: string;
+  createdAt: string;
+}
+
+export interface ITicket {
+  _id: string;
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  orderId: string;
+  issue: TicketIssue;
+  message: string;
+  status: TicketStatus;
+  replies: ITicketReply[];
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}

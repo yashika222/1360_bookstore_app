@@ -2,6 +2,7 @@ import type {
   IAddress,
   ICommercialBook,
   IOrder,
+  ITicket,
   IUser,
   RecentlyViewedItem,
   ShippingAddress,
@@ -137,6 +138,21 @@ export interface RecentBooksResponse extends ApiEnvelope<RecentlyViewedItem[]> {
   data: RecentlyViewedItem[];
 }
 
+export interface TicketListResponse extends ApiEnvelope<ITicket[]> {
+  data: ITicket[];
+  count?: number;
+}
+
+export interface TicketResponse extends ApiEnvelope<ITicket> {
+  data?: ITicket;
+}
+
+export interface CreateTicketPayload {
+  orderId: string;
+  issue: string;
+  message: string;
+}
+
 export interface GutendexResponse extends ApiEnvelope {
   count?: number;
   next?: string | null;
@@ -151,6 +167,10 @@ export type {
   IAddress,
   ICommercialBook,
   IOrder,
+  ITicket,
+  ITicketReply,
+  TicketStatus,
+  TicketIssue,
   IUser,
   OrderItem,
   RecentlyViewedItem,

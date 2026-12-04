@@ -34,6 +34,11 @@ export const API_ENDPOINTS = {
     root: '/api/orders',
     byId: (id: string) => `/api/orders/${encodeURIComponent(id)}`,
   },
+  tickets: {
+    root: '/api/tickets',
+    reply: (id: string) => `/api/tickets/${encodeURIComponent(id)}/reply`,
+    close: (id: string) => `/api/tickets/${encodeURIComponent(id)}/close`,
+  },
   addresses: {
     root: '/api/addresses',
     byId: (id: string) => `/api/addresses/${encodeURIComponent(id)}`,
