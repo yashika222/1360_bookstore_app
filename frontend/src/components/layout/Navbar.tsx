@@ -95,11 +95,15 @@ export default function Navbar() {
           icon: <FileTextOutlined />,
           label: <Link href="/orders">My Orders</Link>,
         },
-        {
-          key: 'tickets',
-          icon: <CustomerServiceOutlined />,
-          label: <Link href="/tickets">Support Tickets</Link>,
-        },
+        ...(user?.role === 'customer'
+          ? [
+              {
+                key: 'customer-support',
+                icon: <CustomerServiceOutlined />,
+                label: <Link href="/tickets">Customer Support</Link>,
+              },
+            ]
+          : []),
         {
           key: 'wishlist',
           icon: <HeartOutlined />,
@@ -115,7 +119,7 @@ export default function Navbar() {
               {
                 key: 'support-tickets',
                 icon: <CustomerServiceOutlined />,
-                label: <Link href="/support/tickets">Support Tickets</Link>,
+                label: <Link href="/support/tickets">Support Tickets (Admin)</Link>,
               },
             ]
           : []),
@@ -204,12 +208,16 @@ export default function Navbar() {
   }`;
 
   const profileTrigger = isAuthenticated ? (
-    <Link href="/account" className={profileTriggerClass}>
+    <button
+      type="button"
+      className={profileTriggerClass}
+      aria-label="Open profile menu"
+    >
       <UserOutlined className="text-lg" />
       <span className={`mt-0.5 max-w-[80px] truncate ${isReferenceNavbarPage ? 'text-[10px]' : 'text-[11px]'}`}>
         {profileLabel}
       </span>
-    </Link>
+    </button>
   ) : (
     <button type="button" className={profileTriggerClass} aria-label="Open profile menu">
       <UserOutlined className="text-lg" />
