@@ -1,5 +1,5 @@
 const DEFAULT_LOCAL_FRONTEND_URL = 'http://localhost:3000';
-const DEFAULT_PRODUCTION_FRONTEND_URL = 'https://1360-bookstore-app-isd1-jge3cluym.vercel.app';
+const DEFAULT_PRODUCTION_FRONTEND_URL = 'https://1360-bookstore-app-isd1.vercel.app';
 const DEFAULT_BACKEND_URL = 'http://localhost:3001';
 
 function trimTrailingSlash(value: string): string {
