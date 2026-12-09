@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
   Tag,
   message,
 } from 'antd';
+
 import { CustomerServiceOutlined, LockOutlined } from '@ant-design/icons';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { createTicket, fetchTickets, selectMyTickets } from '@/store/ticketsSlice';
@@ -40,19 +41,21 @@ export default function CustomerTicketsPage() {
   const { loading, error } = useAppSelector((state) => state.tickets);
   const tickets = useAppSelector(selectMyTickets);
 
+//page ke load hote hi execute hoga 
   useEffect(() => {
-    if (!authLoading && isAuthenticated) {
-      void dispatch(fetchTickets());
+    if (!authLoading && isAuthenticated) { 
+      void dispatch(fetchTickets());  
     }
   }, [authLoading, isAuthenticated, dispatch]);
 
-  const submitTicket = async (values: { orderId?: string; issue: string; message: string }) => {
-    const result = await dispatch(createTicket({
+
+  const submitTicket = async (values: { orderId?: string; issue: string; message: string }) => {//values = customer ke form se aayenge
+    const result = await dispatch(createTicket({ //createTicket action ko dispatch karenge jo ki ticket create karega // thunk hai ye 
       orderId: values.orderId?.trim() || '',
       issue: values.issue,
       message: values.message.trim(),
     }));
-    if (createTicket.fulfilled.match(result)) {
+    if (createTicket.fulfilled.match(result)) {//status checks if ticket creation was successful
       message.success('Your support ticket was submitted.');
       form.resetFields();
     } else if (createTicket.rejected.match(result)) {
@@ -60,28 +63,30 @@ export default function CustomerTicketsPage() {
     }
   };
 
-  if (authLoading) {
-    return (
+  if (authLoading) { 
+     return ( 
       <div className="mx-auto max-w-6xl px-4 py-24 text-center">
         <Spin size="large" tip="Checking your session..." />
       </div>
     );
   }
 
-  if (!isAuthenticated) {
+
+  if (!isAuthenticated) { // agr user authenticated nahi hai to ye sign in page show karega //link ke through user ko login page pe redirect karega
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <div className="rounded-3xl border border-gray-200/80 bg-white p-10 shadow-sm">
           <LockOutlined className="text-3xl text-[#a03037]" />
           <h1 className="mt-4 text-2xl font-bold">Sign in to view support tickets</h1>
           <Link href="/login?redirectTo=%2Ftickets">
-            <Button type="primary" className="mt-5 bg-[#a03037]">Go to Sign In</Button>
+            <Button type="primary" className="mt-5 bg-[#a03037]">Go to Sign In</Button> 
           </Link>
         </div>
       </div>
     );
   }
 
+  //ab iske andr hamara main form aur tickets list show hoga
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
       <div className="mb-7">
@@ -140,7 +145,7 @@ export default function CustomerTicketsPage() {
             </div>
           ) : (
             <Collapse
-              accordion
+              accordion //accordion mode ensures only one ticket is expanded at a time
               items={tickets.map((ticket) => ({
                 key: ticket._id,
                 label: (
@@ -151,7 +156,7 @@ export default function CustomerTicketsPage() {
                     </Tag>
                   </div>
                 ),
-                children: (
+                children: ( // children property contains the content that will be displayed when the ticket is expanded
                   <div className="space-y-4">
                     <div className="text-xs text-gray-500">
                       <span>Created {formatDate(ticket.createdAt)}</span>

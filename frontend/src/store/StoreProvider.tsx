@@ -76,6 +76,26 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       return merged;
     };
 
+    const mergeCartSnapshots = <T extends { bookId: string | number }>(
+      storedCart: T[],
+      currentCart: T[]
+    ): T[] => {
+      const merged = storedCart.map((item) => ({ ...item }));
+
+      for (const currentItem of currentCart) {
+        const existingIndex = merged.findIndex(
+          (item) => String(item.bookId) === String(currentItem.bookId)
+        );
+        if (existingIndex === -1) {
+          merged.push({ ...currentItem });
+        } else {
+          merged[existingIndex] = { ...currentItem };
+        }
+      }
+
+      return merged;
+    };
+
     const unsubscribe = store.subscribe(() => {
       if (!active || hydratingUserData) return;
 
@@ -102,10 +122,14 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       }
 
       if (activeUserId !== authenticatedUser.id) {
+        const wasGuestSession = activeUserId === null;
         activeUserId = authenticatedUser.id;
         const keys = getUserStorageKeys(authenticatedUser.id);
         const accountCart = readStoredItems<typeof state.cart.items[number]>(keys.cart);
-        const guestCart = readStoredItems<typeof state.cart.items[number]>(GUEST_CART_STORAGE_KEY);
+        const storedGuestCart = readStoredItems<typeof state.cart.items[number]>(GUEST_CART_STORAGE_KEY);
+        const guestCart = wasGuestSession
+          ? mergeCartSnapshots(storedGuestCart, state.cart.items)
+          : storedGuestCart;
         const cart = mergeCarts(accountCart, guestCart);
         const wishlist = readStoredItems<typeof state.wishlist.items[number]>(keys.wishlist);
         hydratingUserData = true;

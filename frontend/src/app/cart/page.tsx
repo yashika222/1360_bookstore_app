@@ -107,7 +107,7 @@ function CartBookRow({
               icon={<MinusOutlined />}
               disabled={item.qty <= 1}
               onClick={() => onQuantityChange(item.bookId, item.qty - 1)}
-              className="!h-5 !w-5 !min-w-5 !p-0 !text-[10px]"
+              className="!h-5 !w-5 !min-w-5 !border-[#dedede] !bg-white !p-0 !text-[10px] !text-[#666] !shadow-none hover:!border-[#aaa] hover:!text-[#333]"
             />
             <InputNumber
               aria-label={`Quantity of ${item.title}`}
@@ -116,7 +116,7 @@ function CartBookRow({
               max={maxQuantity}
               value={item.qty}
               onChange={(value) => onQuantityChange(item.bookId, Number(value) || 1)}
-              className="!h-[22px] !w-[36px] rounded-sm text-center"
+              className="cart-quantity-input !h-[22px] !w-[36px] rounded-sm"
             />
             <Button
               aria-label={`Increase quantity of ${item.title}`}
@@ -125,7 +125,7 @@ function CartBookRow({
               icon={<PlusOutlined />}
               disabled={item.qty >= maxQuantity}
               onClick={() => onQuantityChange(item.bookId, item.qty + 1)}
-              className="!h-5 !w-5 !min-w-5 !p-0 !text-[10px]"
+              className="!h-5 !w-5 !min-w-5 !border-[#dedede] !bg-white !p-0 !text-[10px] !text-[#666] !shadow-none hover:!border-[#aaa] hover:!text-[#333]"
             />
           </div>
           <Tooltip title="Remove item">
@@ -540,6 +540,18 @@ export default function CartPage() {
           )}
         </div>
       </section>
+      <style jsx global>{`
+        .cart-quantity-input.ant-input-number {
+          border-color: #dedede !important;
+          box-shadow: none !important;
+        }
+
+        .cart-quantity-input .ant-input-number-input {
+          height: 20px;
+          padding: 0;
+          text-align: center;
+        }
+      `}</style>
     </div>
   );
 }

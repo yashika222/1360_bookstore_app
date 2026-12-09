@@ -108,7 +108,6 @@ export const cartSlice = createSlice({
         state.undoStack = [];
       })
       .addCase(setCredentials, (state) => {
-        state.items = [];
         state.undoStack = [];
       })
       .addCase(setGuestMode, (state) => {

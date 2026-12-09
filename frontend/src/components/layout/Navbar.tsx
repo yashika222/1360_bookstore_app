@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { Badge, Button, Dropdown, Input, MenuProps, Drawer, message } from 'antd';
 import {
   ShoppingCartOutlined,
   UserOutlined,
-  BookOutlined,
   ReadOutlined,
   MenuOutlined,
   SearchOutlined,
@@ -36,25 +35,42 @@ export default function Navbar() {
   const [navSearch, setNavSearch] = useState('');
   const { mode, preference, setPreference, toggleTheme } = useThemeMode();
 
-  const isOrdersPage = pathname === '/orders';
-  const isCartPage = pathname === '/cart';
-  const isWishlistPage = pathname === '/wishlist';
-  const isMainCatalogPage = pathname === '/' || pathname === '/books';
-  const isReferenceNavbarPage = isWishlistPage || isMainCatalogPage;
-  const isCompactReferencePage =
-    isOrdersPage || isWishlistPage || isCartPage;
   const cartItems = useAppSelector((state) => state.cart.items);
   const { user, isAuthenticated, loading: authLoading } = useAppSelector((state) => state.auth);
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
   const profileLabel = isAuthenticated && user?.name ? user.name.split(' ')[0] : 'Profile';
   const isAuthRoute = ['/login', '/register', '/forgot-password', '/reset-password'].includes(pathname);
 
+  useEffect(() => {
+    setNavSearch(new URLSearchParams(window.location.search).get('search') || '');
+  }, [pathname]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const query = navSearch.trim();
+
+      if (query) {
+        params.set('search', query);
+        params.delete('page');
+        const searchParams = params.toString();
+        router.replace(`/books?${searchParams}`, { scroll: false });
+      } else if (pathname === '/books' && params.has('search')) {
+        params.delete('search');
+        params.delete('page');
+        const searchParams = params.toString();
+        router.replace(searchParams ? `/books?${searchParams}` : '/books', { scroll: false });
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [navSearch, pathname, router]);
+
   if (isAuthRoute) return null;
 
   const handleSearchSubmit = (value: string) => {
     if (value.trim()) {
-      router.push(`/books?search=${encodeURIComponent(value.trim())}`);
-      setNavSearch('');
+      router.replace(`/books?search=${encodeURIComponent(value.trim())}`);
       setMobileMenuOpen(false);
     }
   };
@@ -201,11 +217,8 @@ export default function Navbar() {
     </div>
   );
 
-  const profileTriggerClass = `box-border flex flex-col items-center justify-center border-y-0 border-l border-r-0 border-solid ${
-    isReferenceNavbarPage ? 'border-[#8f2b2f]' : 'border-white/25'
-  } bg-transparent text-white hover:bg-white/10 ${
-    isReferenceNavbarPage ? 'w-[92px]' : isCompactReferencePage ? 'w-[78px]' : 'w-[88px]'
-  }`;
+  const profileTriggerClass =
+    'box-border flex w-[92px] flex-col items-center justify-center border-y-0 border-l border-r-0 border-solid border-[#8f2b2f] bg-transparent text-white hover:bg-white/10';
 
   const profileTrigger = isAuthenticated ? (
     <button
@@ -214,14 +227,14 @@ export default function Navbar() {
       aria-label="Open profile menu"
     >
       <UserOutlined className="text-lg" />
-      <span className={`mt-0.5 max-w-[80px] truncate ${isReferenceNavbarPage ? 'text-[10px]' : 'text-[11px]'}`}>
+      <span className="mt-0.5 max-w-[80px] truncate text-[10px]">
         {profileLabel}
       </span>
     </button>
   ) : (
     <button type="button" className={profileTriggerClass} aria-label="Open profile menu">
       <UserOutlined className="text-lg" />
-      <span className={`mt-0.5 max-w-[80px] truncate ${isReferenceNavbarPage ? 'text-[10px]' : 'text-[11px]'}`}>
+      <span className="mt-0.5 max-w-[80px] truncate text-[10px]">
         {profileLabel}
       </span>
     </button>
@@ -229,66 +242,29 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--header)] text-white shadow-sm">
-      <div className={`mx-auto box-border flex w-full items-stretch ${
-        isReferenceNavbarPage
-          ? 'h-[60px] max-w-[1066px] px-4 lg:pl-[14px] lg:pr-0'
-          : `px-4 lg:px-0 ${isCartPage ? 'h-[47px] max-w-[790px]' : isCompactReferencePage ? 'h-[52px] max-w-[900px]' : 'h-[60px] max-w-[1014px]'}`
-      }`}>
+      <div className="mx-auto box-border flex h-[60px] w-full max-w-[1066px] items-stretch px-4 lg:pl-[14px] lg:pr-0">
         <Link
           href="/"
-          className={`flex shrink-0 items-center text-white ${
-            isReferenceNavbarPage
-              ? 'box-border w-[170px] gap-2 pr-[42px]'
-              : `gap-2 ${isCompactReferencePage ? 'gap-1.5 pr-8' : 'pr-4'}`
-          }`}
+          className="box-border flex w-[170px] shrink-0 items-center gap-2 pr-[42px] text-white"
           aria-label="Bookstore home"
         >
-          {isCompactReferencePage || isMainCatalogPage ? (
-            <ReadOutlined
-              className={
-                isWishlistPage ? 'text-[28px]' : isMainCatalogPage ? 'text-[26px]' : 'text-[22px]'
-              }
-            />
-          ) : (
-            <BookOutlined className="text-2xl" />
-          )}
-          <span
-            className={
-              isCompactReferencePage && !isWishlistPage
-                ? 'text-[18px] font-normal tracking-tight'
-                : 'text-[20px] font-normal tracking-tight'
-            }
-          >
+          <ReadOutlined className="text-[26px]" />
+          <span className="text-[20px] font-normal tracking-tight">
             Bookstore
           </span>
         </Link>
 
         {!isAuthRoute && (
-          <div className={`hidden min-w-0 flex-1 items-center md:flex ${isReferenceNavbarPage ? 'px-0' : isCompactReferencePage ? 'px-2' : 'px-8'}`}>
+          <div className="hidden min-w-0 flex-1 items-center px-0 md:flex">
             <Input
               allowClear
               value={navSearch}
               onChange={(e) => setNavSearch(e.target.value)}
               onPressEnter={() => handleSearchSubmit(navSearch)}
               placeholder="Search ..."
-              prefix={
-                <SearchOutlined
-                  className={`cursor-pointer ${isReferenceNavbarPage ? 'text-[#9d9d9d]' : 'text-[#888]'}`}
-                  onClick={() => handleSearchSubmit(navSearch)}
-                />
-              }
-              className={`w-full rounded-sm border-0 ${
-                isReferenceNavbarPage
-                  ? 'reference-navbar-search h-[34px] max-w-[490px] bg-[#fcfcfc]'
-                  : isCompactReferencePage
-                    ? 'h-7 max-w-[420px]'
-                    : 'h-8 max-w-[488px]'
-              }`}
-              style={
-                isReferenceNavbarPage
-                  ? { height: isMainCatalogPage ? 33 : 34, maxWidth: 490 }
-                  : undefined
-              }
+              prefix={<SearchOutlined className="cursor-pointer text-[#9d9d9d]" onClick={() => handleSearchSubmit(navSearch)} />}
+              className="reference-navbar-search h-[34px] w-full max-w-[490px] rounded-sm border-0 bg-[#fcfcfc]"
+              style={{ height: 33, maxWidth: 490 }}
             />
           </div>
         )}
@@ -296,20 +272,6 @@ export default function Navbar() {
         <div className="ml-auto flex items-stretch">
           {!isAuthRoute && (
             <>
-              {!isCompactReferencePage && !isMainCatalogPage && <Button
-                type="text"
-                aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
-                title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
-                icon={
-                  mode === 'dark' ? (
-                    <SunOutlined className="text-lg text-white" />
-                  ) : (
-                    <MoonOutlined className="text-lg text-white" />
-                  )
-                }
-                onClick={toggleTheme}
-                className="hidden h-full w-[48px] items-center justify-center rounded-none border-y-0 border-l border-r-0 border-solid border-white/25 text-white hover:bg-white/10 md:flex"
-              />}
               {isAuthenticated ? (
                 <Dropdown menu={{ items: profileMenuItems, selectedKeys: [preference] }} placement="bottomRight" trigger={['click']}>
                   {profileTrigger}
@@ -321,11 +283,7 @@ export default function Navbar() {
               )}
               <Link
                 href="/cart"
-                className={`box-border flex flex-col items-center justify-center border-y-0 border-l border-solid ${
-                  isReferenceNavbarPage ? 'border-[#8f2b2f] border-r' : 'border-white/25 border-r-0'
-                } text-white hover:bg-white/10 ${
-                  isReferenceNavbarPage ? 'w-[94px]' : isCompactReferencePage ? 'w-[78px]' : 'w-[88px]'
-                }`}
+                className="box-border flex w-[94px] flex-col items-center justify-center border-y-0 border-l border-r border-solid border-[#8f2b2f] text-white hover:bg-white/10"
               >
                 <Badge
                   count={totalCartCount}
@@ -336,7 +294,7 @@ export default function Navbar() {
                 >
                   <ShoppingCartOutlined className="text-lg text-white" />
                 </Badge>
-                <span className={`mt-0.5 ${isReferenceNavbarPage ? 'text-[10px]' : 'text-[11px]'}`}>Cart</span>
+                <span className="mt-0.5 text-[10px]">Cart</span>
               </Link>
             </>
           )}

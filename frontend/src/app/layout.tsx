@@ -29,7 +29,7 @@ export default function RootLayout({
             <AuthSessionManager />
             <div className="flex min-h-screen flex-col">
               <Navbar />
-              <main className="flex flex-1 flex-col">{children}</main>
+              <main className="flex flex-1 flex-col pb-[50px]">{children}</main>
               <Footer />
             </div>
           </StoreProvider>
