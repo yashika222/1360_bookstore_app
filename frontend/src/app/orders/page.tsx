@@ -26,18 +26,6 @@ function getStatusLabel(status: OrderStatus) {
   }
 }
 
-function formatOrderDate(date?: string) {
-  if (!date) return 'Recently';
-
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime())) return 'Recently';
-
-  return parsedDate.toLocaleDateString('en-US', {
-    month: 'long',
-    day: '2-digit',
-  });
-}
-
 function OrderItemCard({
   order,
   item,
@@ -86,27 +74,11 @@ function OrderItemCard({
         </div>
 
         <div className="hidden shrink-0 items-center gap-1.5 pt-0.5 text-[14px] font-semibold leading-5 text-[#333] sm:flex">
-          <span
-            aria-hidden="true"
-            className={`h-[7px] w-[7px] rounded-full ${
-              order.status === 'cancelled' ? 'bg-[#d14343]' : 'bg-[#35a853]'
-            }`}
-          />
-          <span>
-            {statusLabel} on {formatOrderDate(order.createdAt)}
-          </span>
+          <span>{statusLabel}</span>
         </div>
 
         <div className="mt-auto flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-[#333] sm:hidden">
-          <span
-            aria-hidden="true"
-            className={`h-[7px] w-[7px] rounded-full ${
-              order.status === 'cancelled' ? 'bg-[#d14343]' : 'bg-[#35a853]'
-            }`}
-          />
-          <span>
-            {statusLabel} on {formatOrderDate(order.createdAt)}
-          </span>
+          <span>{statusLabel}</span>
         </div>
       </div>
     </article>
