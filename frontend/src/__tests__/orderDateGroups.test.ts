@@ -49,7 +49,7 @@ describe('groupOrdersByDate', () => {
       },
       {
         dateKey: '2026-12-16',
-        heading: '16 December 2026',
+        heading: 'December 16, 2026',
         orders: [orders[0]],
       },
     ]);

@@ -31,9 +31,9 @@ export function groupOrdersByDate(
       : dateKey === yesterdayKey
         ? 'Yesterday'
         : validDate
-          ? validDate.toLocaleDateString('en-GB', {
-              day: 'numeric',
+          ? validDate.toLocaleDateString('en-US', {
               month: 'long',
+              day: 'numeric',
               year: 'numeric',
             })
           : 'Recently';

@@ -197,11 +197,15 @@ export default function OrdersPage() {
       ) : isAuthenticated && !error ? (
         <div className="space-y-[18px]">
           {orderGroups.map((group) => (
-            <section key={group.dateKey} aria-label={group.heading}>
-              <h2 className="mb-2 text-[16px] font-semibold leading-5 text-[#333]">
+            <section
+              key={group.dateKey}
+              aria-label={group.heading}
+              className="overflow-hidden border border-[#e7e7e7] bg-white"
+            >
+              <h2 className="border-b border-[#e7e7e7] bg-[#f8f8f8] px-4 py-3 text-[16px] font-semibold leading-5 text-[#333] sm:px-6">
                 {group.heading}
               </h2>
-              <div className="space-y-[10px]">
+              <div className="space-y-[10px] bg-white p-3 sm:p-4">
                 {group.orders.flatMap((order) =>
                   order.items.map((item, index) => (
                     <OrderItemCard
