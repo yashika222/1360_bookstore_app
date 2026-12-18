@@ -13,10 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * The single Axios instance used by the whole frontend.
- * Credentials are required because the backend owns the HTTP-only auth cookie.
- */
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000,

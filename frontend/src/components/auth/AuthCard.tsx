@@ -132,6 +132,7 @@ export default function AuthCard({
                 label="Email Id"
                 htmlFor="signup-email"
                 rules={[{ required: true, type: 'email' }]}
+                
               >
                 <Input id="signup-email" name="email" autoComplete="email" />
               </Form.Item>

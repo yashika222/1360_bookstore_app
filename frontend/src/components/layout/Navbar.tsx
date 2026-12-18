@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { Badge, Button, Dropdown, Input, MenuProps, Drawer, message } from 'antd';
@@ -33,6 +33,7 @@ export default function Navbar() {
   const dispatch = useAppDispatch();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navSearch, setNavSearch] = useState('');
+  const searchDebounceRef = useRef<number | null>(null);
   const { mode, preference, setPreference, toggleTheme } = useThemeMode();
 
   const cartItems = useAppSelector((state) => state.cart.items);
@@ -46,7 +47,11 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+    }
+
+    searchDebounceRef.current = window.setTimeout(() => {
       const params = new URLSearchParams(window.location.search);
       const query = navSearch.trim();
 
@@ -61,14 +66,33 @@ export default function Navbar() {
         const searchParams = params.toString();
         router.replace(searchParams ? `/books?${searchParams}` : '/books', { scroll: false });
       }
-    }, 300);
+      searchDebounceRef.current = null;
+    }, 500);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      if (searchDebounceRef.current !== null) {
+        window.clearTimeout(searchDebounceRef.current);
+        searchDebounceRef.current = null;
+      }
+    };
   }, [navSearch, pathname, router]);
+
+  useEffect(() => {
+    return () => {
+      if (searchDebounceRef.current !== null) {
+        window.clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
 
   if (isAuthRoute) return null;
 
   const handleSearchSubmit = (value: string) => {
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+
     if (value.trim()) {
       router.replace(`/books?search=${encodeURIComponent(value.trim())}`);
       setMobileMenuOpen(false);
@@ -218,7 +242,7 @@ export default function Navbar() {
   );
 
   const profileTriggerClass =
-    'box-border flex w-[92px] flex-col items-center justify-center border-y-0 border-l border-r-0 border-solid border-[#8f2b2f] bg-transparent text-white hover:bg-white/10';
+    'box-border flex w-11 flex-col items-center justify-center border-y-0 border-l border-r-0 border-solid border-[#8f2b2f] bg-transparent text-white hover:bg-white/10 md:w-[116px]';
 
   const profileTrigger = isAuthenticated ? (
     <button
@@ -226,15 +250,15 @@ export default function Navbar() {
       className={profileTriggerClass}
       aria-label="Open profile menu"
     >
-      <UserOutlined className="text-lg" />
-      <span className="mt-0.5 max-w-[80px] truncate text-[10px]">
+      <UserOutlined className="text-lg md:text-2xl" />
+      <span className="mt-0.5 hidden max-w-[100px] truncate text-[14px] md:block">
         {profileLabel}
       </span>
     </button>
   ) : (
     <button type="button" className={profileTriggerClass} aria-label="Open profile menu">
-      <UserOutlined className="text-lg" />
-      <span className="mt-0.5 max-w-[80px] truncate text-[10px]">
+      <UserOutlined className="text-lg md:text-2xl" />
+      <span className="mt-0.5 hidden max-w-[100px] truncate text-[14px] md:block">
         {profileLabel}
       </span>
     </button>
@@ -242,14 +266,14 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--header)] text-white shadow-sm">
-      <div className="mx-auto box-border flex h-[60px] w-full max-w-[1066px] items-stretch px-4 lg:pl-[14px] lg:pr-0">
+      <div className="mx-auto box-border flex h-[60px] w-full max-w-[1310px] items-stretch px-4 md:h-[82px] md:px-0">
         <Link
           href="/"
-          className="box-border flex w-[170px] shrink-0 items-center gap-2 pr-[42px] text-white"
+          className="box-border flex shrink-0 items-center gap-2 pr-3 text-white md:w-[214px] md:pr-0"
           aria-label="Bookstore home"
         >
-          <ReadOutlined className="text-[26px]" />
-          <span className="text-[20px] font-normal tracking-tight">
+          <ReadOutlined className="text-[22px] md:text-[34px]" />
+          <span className="text-[18px] font-normal tracking-tight md:text-[28px]">
             Bookstore
           </span>
         </Link>
@@ -262,9 +286,9 @@ export default function Navbar() {
               onChange={(e) => setNavSearch(e.target.value)}
               onPressEnter={() => handleSearchSubmit(navSearch)}
               placeholder="Search ..."
-              prefix={<SearchOutlined className="cursor-pointer text-[#9d9d9d]" onClick={() => handleSearchSubmit(navSearch)} />}
-              className="reference-navbar-search h-[34px] w-full max-w-[490px] rounded-sm border-0 bg-[#fcfcfc]"
-              style={{ height: 33, maxWidth: 490 }}
+              prefix={<SearchOutlined className="cursor-pointer text-base text-[#9d9d9d]" onClick={() => handleSearchSubmit(navSearch)} />}
+              className="reference-navbar-search h-[42px] w-full max-w-[615px] rounded-sm border-0 bg-[#fcfcfc]"
+              style={{ height: 42, maxWidth: 615 }}
             />
           </div>
         )}
@@ -283,7 +307,7 @@ export default function Navbar() {
               )}
               <Link
                 href="/cart"
-                className="box-border flex w-[94px] flex-col items-center justify-center border-y-0 border-l border-r border-solid border-[#8f2b2f] text-white hover:bg-white/10"
+                className="box-border flex w-11 flex-col items-center justify-center border-y-0 border-l border-r border-solid border-[#8f2b2f] text-white hover:bg-white/10 md:w-[116px]"
               >
                 <Badge
                   count={totalCartCount}
@@ -292,9 +316,9 @@ export default function Navbar() {
                   overflowCount={99}
                   style={{ color: 'var(--header)' }}
                 >
-                  <ShoppingCartOutlined className="text-lg text-white" />
+                  <ShoppingCartOutlined className="text-lg text-white md:text-2xl" />
                 </Badge>
-                <span className="mt-0.5 text-[10px]">Cart</span>
+                <span className="mt-0.5 hidden text-[14px] md:block">Cart</span>
               </Link>
             </>
           )}

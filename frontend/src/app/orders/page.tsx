@@ -9,6 +9,7 @@ import type { IOrder, OrderItem, OrderStatus } from '@/types';
 import { ordersService } from '@/lib/api';
 import BookCoverImage from '@/components/books/BookCoverImage';
 import { formatCurrency } from '@/lib/currency';
+import { groupOrdersByDate } from '@/lib/orderDateGroups';
 
 function getStatusLabel(status: OrderStatus) {
   switch (status) {
@@ -120,6 +121,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const orderGroups = groupOrdersByDate(orders);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -194,15 +196,24 @@ export default function OrdersPage() {
         </div>
       ) : isAuthenticated && !error ? (
         <div className="space-y-[18px]">
-          {orders.flatMap((order) =>
-            order.items.map((item, index) => (
-              <OrderItemCard
-                key={`${order.orderId || order._id}-${String(item.bookId)}-${index}`}
-                order={order}
-                item={item}
-              />
-            ))
-          )}
+          {orderGroups.map((group) => (
+            <section key={group.dateKey} aria-label={group.heading}>
+              <h2 className="mb-2 text-[16px] font-semibold leading-5 text-[#333]">
+                {group.heading}
+              </h2>
+              <div className="space-y-[10px]">
+                {group.orders.flatMap((order) =>
+                  order.items.map((item, index) => (
+                    <OrderItemCard
+                      key={`${order.orderId || order._id}-${String(item.bookId)}-${index}`}
+                      order={order}
+                      item={item}
+                    />
+                  ))
+                )}
+              </div>
+            </section>
+          ))}
         </div>
       ) : null}
     </div>
